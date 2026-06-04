@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Employee Attrition - Interactive Report</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="top-header">
+        <div class="top-left">
+            <i class="fas fa-users-gear logo-icon"></i>
+            <div>
+                <h1>HR Employee Attrition Analysis</h1>
+                <p class="subtitle">Interactive Report &mdash; "Why Are Employees Leaving?"</p>
+            </div>
+        </div>
+        <div class="top-right">
+            <button id="resetFilters" class="action-btn" title="Reset all filters"><i class="fas fa-undo"></i> Reset</button>
+            <button id="themeToggle" class="action-btn" title="Toggle theme"><i class="fas fa-moon"></i></button>
+        </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <section class="filter-bar">
+        <div class="filter-item">
+            <label>Department</label>
+            <select id="filterDept">
+                <option value="all">All Departments</option>
+                <option value="Sales">Sales</option>
+                <option value="Research & Development">R&D</option>
+                <option value="Human Resources">Human Resources</option>
+                <option value="Marketing">Marketing</option>
+                <option value="IT">IT</option>
+                <option value="Finance">Finance</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label>Age Group</label>
+            <select id="filterAge">
+                <option value="all">All Ages</option>
+                <option value="18-24">18-24</option>
+                <option value="25-34">25-34</option>
+                <option value="35-44">35-44</option>
+                <option value="45-54">45-54</option>
+                <option value="55+">55+</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label>Gender</label>
+            <select id="filterGender">
+                <option value="all">All</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label>Marital Status</label>
+            <select id="filterMarital">
+                <option value="all">All</option>
+                <option value="Single">Single</option>
+                <option value="Married">Married</option>
+                <option value="Divorced">Divorced</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label>Overtime</label>
+            <select id="filterOvertime">
+                <option value="all">All</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label>Travel</label>
+            <select id="filterTravel">
+                <option value="all">All</option>
+                <option value="Non-Travel">Non-Travel</option>
+                <option value="Travel_Rarely">Rarely</option>
+                <option value="Travel_Frequently">Frequently</option>
+            </select>
+        </div>
+        <div class="filter-item">
+            <label>Salary Band</label>
+            <select id="filterSalary">
+                <option value="all">All</option>
+                <option value="Low">Low (&lt;$3K)</option>
+                <option value="Medium">Medium ($3-7K)</option>
+                <option value="High">High ($7-12K)</option>
+                <option value="Very High">Very High ($12K+)</option>
+            </select>
+        </div>
+        <div class="filter-count" id="filterCount">Showing 500 of 500 employees</div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-icon total"><i class="fas fa-users"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Total Employees</span>
+                <span class="kpi-value" id="kpiTotal">0</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon left"><i class="fas fa-user-minus"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Employees Left</span>
+                <span class="kpi-value" id="kpiLeft">0</span>
+            </div>
+        </div>
+        <div class="kpi-card accent">
+            <div class="kpi-icon rate"><i class="fas fa-door-open"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Attrition Rate</span>
+                <span class="kpi-value" id="kpiRate">0%</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon sat"><i class="fas fa-star"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Avg. Satisfaction</span>
+                <span class="kpi-value" id="kpiSat">0</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon income"><i class="fas fa-dollar-sign"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Avg. Monthly Income</span>
+                <span class="kpi-value" id="kpiIncome">$0</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon tenure"><i class="fas fa-calendar-alt"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Avg. Tenure (yrs)</span>
+                <span class="kpi-value" id="kpiTenure">0</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon wlb"><i class="fas fa-balance-scale"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Avg. Work-Life Balance</span>
+                <span class="kpi-value" id="kpiWLB">0</span>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon ot"><i class="fas fa-business-time"></i></div>
+            <div class="kpi-body">
+                <span class="kpi-label">Overtime %</span>
+                <span class="kpi-value" id="kpiOT">0%</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Question Banner -->
+    <section class="question-banner">
+        <i class="fas fa-question-circle"></i>
+        <span>Key Question: <strong>"Why are employees leaving?"</strong> &mdash; Use the filters above and explore the charts below to find the answer.</span>
+    </section>
+
+    <!-- Row 1: Attrition by Dept + Age -->
+    <section class="chart-row">
+        <div class="card">
+            <div class="card-head"><h3>Attrition Rate by Department</h3></div>
+            <div class="chart-box"><canvas id="deptChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>Attrition Rate by Age Group</h3></div>
+            <div class="chart-box"><canvas id="ageChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- Row 2: Top Factors + Salary -->
+    <section class="chart-row">
+        <div class="card wide">
+            <div class="card-head"><h3><i class="fas fa-sort-amount-down"></i> Top Factors Correlated with Attrition</h3></div>
+            <div class="chart-box tall"><canvas id="factorsChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>Attrition by Salary Band</h3></div>
+            <div class="chart-box"><canvas id="salaryChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- Row 3: Satisfaction vs Attrition + Tenure -->
+    <section class="chart-row">
+        <div class="card">
+            <div class="card-head"><h3>Satisfaction Score vs Attrition Rate</h3></div>
+            <div class="chart-box"><canvas id="satAttritionChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>Tenure Distribution (Stayed vs Left)</h3></div>
+            <div class="chart-box"><canvas id="tenureChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- Row 4: Demographics -->
+    <section class="chart-row three-col">
+        <div class="card">
+            <div class="card-head"><h3>By Gender</h3></div>
+            <div class="chart-box"><canvas id="genderChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>By Marital Status</h3></div>
+            <div class="chart-box"><canvas id="maritalChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>By Business Travel</h3></div>
+            <div class="chart-box"><canvas id="travelChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- Row 5: Overtime + Satisfaction Distribution -->
+    <section class="chart-row">
+        <div class="card">
+            <div class="card-head"><h3>Overtime vs Attrition</h3></div>
+            <div class="chart-box"><canvas id="overtimeChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>Satisfaction Score Distribution</h3></div>
+            <div class="chart-box"><canvas id="satDistChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- Actionable Insights -->
+    <section class="insights-section">
+        <h2><i class="fas fa-lightbulb"></i> Actionable Insights</h2>
+        <div class="insights-grid" id="insightsGrid"></div>
+    </section>
+
+    <!-- Employee Table -->
+    <section class="table-section">
+        <div class="card full">
+            <div class="card-head">
+                <h3>Employee Details</h3>
+                <div class="table-controls">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="empSearch" placeholder="Search by role, dept...">
+                    </div>
+                    <select id="attritionFilter">
+                        <option value="all">All Employees</option>
+                        <option value="Yes">Left Only</option>
+                        <option value="No">Stayed Only</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-col="id">ID <i class="fas fa-sort"></i></th>
+                            <th data-col="department">Dept <i class="fas fa-sort"></i></th>
+                            <th data-col="jobRole">Role <i class="fas fa-sort"></i></th>
+                            <th data-col="age">Age <i class="fas fa-sort"></i></th>
+                            <th data-col="gender">Gender</th>
+                            <th data-col="monthlyIncome">Income <i class="fas fa-sort"></i></th>
+                            <th data-col="yearsAtCompany">Tenure <i class="fas fa-sort"></i></th>
+                            <th data-col="jobSatisfaction">Satisfaction <i class="fas fa-sort"></i></th>
+                            <th data-col="workLifeBalance">WLB <i class="fas fa-sort"></i></th>
+                            <th data-col="overTime">OT</th>
+                            <th data-col="attrition">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="empTableBody"></tbody>
+                </table>
+            </div>
+            <div class="table-footer" id="tableFooter">Showing 0 employees</div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>HR Employee Attrition Interactive Report &copy; 2026 | Built with Chart.js</p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
